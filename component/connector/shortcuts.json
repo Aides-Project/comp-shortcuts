@@ -1,0 +1,69 @@
+{
+  "resources": [{ "id": "apple", "type": "resource" }],
+  "operations": [
+    {
+      "id": "inspect",
+      "name": "Review the selected shortcut",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 96 },
+          "purpose": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "inputType": { "type": "string", "enum": ["none", "text", "file"] },
+          "outputType": { "type": "string", "enum": ["none", "text"] },
+          "applicationVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "stepsVerified": { "type": "boolean", "enum": [false] }
+        },
+        "required": ["name", "purpose", "inputType", "outputType", "applicationVersion", "stepsVerified"],
+        "additionalProperties": false
+      },
+      "effects": ["read"],
+      "availability": ["view"],
+      "resources": ["apple"],
+      "execution": {
+        "adapter": "host",
+        "capability": "apple",
+        "version": 1,
+        "profile": { "id": "apple.shortcuts" },
+        "action": "read"
+      }
+    },
+    {
+      "id": "run",
+      "name": "Request one shortcut run",
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "maxLength": 4096 }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["completed"] },
+          "outputType": { "type": "string", "enum": ["none", "text"] },
+          "text": { "type": "string", "maxLength": 32768 },
+          "stepsVerified": { "type": "boolean", "enum": [false] }
+        },
+        "required": ["status", "outputType", "text", "stepsVerified"],
+        "additionalProperties": false
+      },
+      "effects": ["execute", "outbound"],
+      "availability": ["view"],
+      "resources": ["apple"],
+      "execution": {
+        "adapter": "host",
+        "capability": "apple",
+        "version": 1,
+        "profile": { "id": "apple.shortcuts" },
+        "action": "execute"
+      }
+    }
+  ]
+}
