@@ -8,5 +8,8 @@
   "license": "MIT",
   "connectors": [
     { "id": "shortcuts", "name": "Mac Shortcuts", "entry": "connector/shortcuts.json" }
+  ],
+  "views": [
+    { "id": "shortcuts", "name": "Shortcuts", "entry": "views/shortcuts.json", "requires": ["connector:shortcuts"] }
   ]
 }

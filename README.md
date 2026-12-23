@@ -10,6 +10,20 @@ Choose the target Mac and a single shortcut in the Aides authorization window. I
 - **Run** asks for one approval. A shortcut may send information elsewhere, change files or trigger other actions. Approve only if you trust it. Cancel if the target, contents or risks are unclear.
 - Only the native View can request these actions. No chat agent, script, widget, rule or background refresh can invoke them.
 
+## Use the View
+
+Select **Review binding** to check the target, purpose and input and output modes. The text field starts empty. Opening the page, changing its language or entering text does not run anything.
+
+| Input mode | What to do |
+| --- | --- |
+| none | Leave the field blank. |
+| text | Enter nonempty UTF-8 plain text up to 4 KiB. |
+| file | Leave the field blank. On the target Mac, select one nonempty UTF-8 .txt file up to 128 KiB. The shortcut receives a temporary copy. |
+
+Select **Request one run**. Check the approval details and any system prompts on the target Mac. The View can show up to 32 KiB of UTF-8 plain text. In no-output mode the returned text stays empty. Completion reports that Shortcuts finished. Verify any external effects at their destination.
+
+If the Mac is unavailable, reconnect and unlock it. After a rename, replacement, deletion or Shortcuts update, select the intended shortcut again and reauthorize access. If a run is interrupted, a dialog blocks progress, or the output is invalid or too large, check the target and any destinations for changes. Never assume that cancellation undoes an action. Aides does not retry automatically.
+
 ## Development
 
 Use Node.js 24.12 or later and the shared tools revision pinned in both workflows.

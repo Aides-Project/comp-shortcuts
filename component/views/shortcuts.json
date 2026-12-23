@@ -1,0 +1,50 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:view.shortcuts.name",
+  "accessibility": "@l10n:shortcuts.accessibility",
+  "emptyState": "@l10n:shortcuts.empty",
+  "errorState": "@l10n:shortcuts.error",
+  "state": { "text": "" },
+  "dataSources": [],
+  "actions": [
+    { "id": "inspect", "name": "@l10n:shortcuts.inspect", "operation": "inspect", "input": {} },
+    { "id": "run", "name": "@l10n:shortcuts.run", "operation": "run", "input": { "text": "$state.text" } }
+  ],
+  "layout": [
+    { "type": "binding", "title": "@l10n:shortcuts.target" },
+    { "type": "button", "action": "inspect", "title": "@l10n:shortcuts.inspect" },
+    {
+      "type": "result",
+      "action": "inspect",
+      "fields": ["name", "purpose", "inputType", "outputType", "applicationVersion"],
+      "columns": {
+        "name": { "label": "@l10n:shortcuts.name" },
+        "purpose": { "label": "@l10n:shortcuts.purpose" },
+        "inputType": { "label": "@l10n:shortcuts.inputType" },
+        "outputType": { "label": "@l10n:shortcuts.outputType" },
+        "applicationVersion": { "label": "@l10n:shortcuts.version" }
+      }
+    },
+    { "type": "text", "text": "@l10n:shortcuts.reselect" },
+    {
+      "type": "form",
+      "children": [
+        { "type": "multiline", "id": "text", "title": "@l10n:shortcuts.text" },
+        { "type": "text", "text": "@l10n:shortcuts.inputHelp" },
+        { "type": "text", "text": "@l10n:shortcuts.risk" },
+        { "type": "button", "action": "run", "title": "@l10n:shortcuts.run" }
+      ]
+    },
+    {
+      "type": "result",
+      "action": "run",
+      "title": "@l10n:shortcuts.result",
+      "fields": ["outputType", "text"],
+      "columns": {
+        "outputType": { "label": "@l10n:shortcuts.outputType" },
+        "text": { "label": "@l10n:shortcuts.returned", "format": "text" }
+      }
+    },
+    { "type": "text", "text": "@l10n:shortcuts.recovery" }
+  ]
+}
