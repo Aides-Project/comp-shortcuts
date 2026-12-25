@@ -3,8 +3,7 @@
 ## Overview
 
 Use Shortcuts in Aides to review one shortcut on a Mac you choose and
-request a single run. You approve each run individually. This component
-is in development and has no signed catalog release yet.
+request a single run. You approve each run individually.
 
 ## Features
 
@@ -19,8 +18,8 @@ is in development and has no signed catalog release yet.
 
 ## Getting started
 
-1. In a disposable Aides debug workspace with the component installed,
-   open the Area's component settings.
+1. After installing Shortcuts, add it to an Area and open that Area's
+   component settings.
 2. Choose the target Mac and one shortcut in the Aides authorization
    window. Inspect its steps in Shortcuts. Describe the intended use and
    choose the allowed actions, input and output. Each Area needs its own
