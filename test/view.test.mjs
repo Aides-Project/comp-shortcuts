@@ -15,6 +15,7 @@ const layout = flatten(page.layout)
 test('Opening the View reads nothing and a single explicit button requests each operation', () => {
   assert.deepEqual(manifest.views, [{id: 'shortcuts', name: 'Shortcuts', entry: 'views/shortcuts.json', requires: ['connector:shortcuts']}])
   assert.equal(page.presentationVersion, 4)
+  assert.deepEqual(page.chat, [{mode: 'entry'}])
   assert.deepEqual(page.dataSources, [])
   assert.equal(page.refresh, undefined)
   assert.deepEqual(page.state, {text: ''})
@@ -33,6 +34,31 @@ test('Opening the View reads nothing and a single explicit button requests each 
   assert.ok(layout.every(n => !['code', 'markdown', 'file', 'navigation'].includes(n.type) && !n.documents && !n.reference))
 })
 
+test('A chat entry cannot read the binding, disclose output or request a run', t => {
+  const {dir, run} = project(t, runtime)
+  for (const card of [
+    {mode: 'entry', action: 'run'},
+    {mode: 'entry', operation: 'inspect'},
+    {mode: 'entry', input: {text: 'Sample'}},
+    {mode: 'summary', connector: 'shortcuts', operation: 'inspect', layout: 'text', fields: ['name']},
+    {mode: 'temporary', connector: 'shortcuts', operation: 'run', layout: 'text', fields: ['text']}
+  ]) {
+    writeFileSync(join(dir, 'component/views/shortcuts.json'), JSON.stringify({...page, chat: [card]}))
+    assert.match(run(['validate'], 1).field, /chat\/0/)
+  }
+})
+
+test('Only the View without chat validates with the previous host minimum', t => {
+  const {dir, run} = project(t, runtime)
+  const {chat, ...legacy} = page
+  writeFileSync(join(dir, 'component/component.json'), JSON.stringify({...manifest, minAidesVersion: '0.8.2'}))
+  assert.equal(run(['validate'], 1).code, 'version')
+  writeFileSync(join(dir, 'component/views/shortcuts.json'), JSON.stringify(legacy))
+  const info = run(['inspect'])
+  assert.equal(info.chatPages, undefined)
+  assert.deepEqual(info.hostRequirements, {apple: 1})
+})
+
 test('Both languages explain the risks before approval and how to handle an unknown outcome', () => {
   const risk = layout.findIndex(n => n.text === '@l10n:shortcuts.risk')
   const intent = layout.findIndex(n => n.type === 'button' && n.action === 'run')
@@ -43,6 +69,13 @@ test('Both languages explain the risks before approval and how to handle an unkn
   assert.match(zh['shortcuts.risk'], /对外发送数据/)
   assert.match(en['shortcuts.recovery'], /won’t retry/)
   assert.match(zh['shortcuts.recovery'], /不会自动重试/)
+  assert.deepEqual([page.title, page.emptyState, page.errorState, page.accessibility],
+    ['@l10n:view.shortcuts.name', '@l10n:shortcuts.empty', '@l10n:shortcuts.error', '@l10n:shortcuts.accessibility'])
+  for (const field of [page.title, page.emptyState, page.errorState, page.accessibility]) {
+    const key = field.slice('@l10n:'.length)
+    assert.ok(en[key]?.trim() && zh[key]?.trim())
+    assert.notEqual(en[key], zh[key])
+  }
   assert.equal(en['component.name'], manifest.name)
   assert.equal(en['component.description'], manifest.description)
   assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort())

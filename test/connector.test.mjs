@@ -13,8 +13,9 @@ test('The selected Mac owns one opaque resource and only the View can act', t =>
   const {run} = project(t, runtime)
   const info = run(['inspect'])
   assert.equal(info.manifest.id, 'shortcuts')
-  assert.equal(info.manifest.minAidesVersion, '0.8.1')
-  assert.deepEqual(info.hostRequirements, {apple: 1})
+  assert.equal(info.manifest.minAidesVersion, '0.8.3')
+  assert.deepEqual(info.chatPages, ['views/shortcuts.json'])
+  assert.deepEqual(info.hostRequirements, {apple: 1, chatSummary: 1})
   assert.deepEqual(connector.resources, [{id: 'apple', type: 'resource'}])
   assert.deepEqual(connector.operations.map(op => op.id), ['inspect', 'run'])
   for (const op of connector.operations) {

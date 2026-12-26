@@ -7,6 +7,8 @@ request a single run. You approve each run individually.
 
 ## Features
 
+- Select Shortcuts in chat to open the native View. The card shows no
+  shortcut details, input or output. Opening it runs no actions.
 - **Review binding** shows the selected shortcut's name, purpose, input
   and output types, and Shortcuts app version without running it.
 - **Request one run** lets you supply plain text, choose a text file on
@@ -45,8 +47,9 @@ request a single run. You approve each run individually.
 
 ## Requirements
 
-Use Aides 0.8.1 or later with Apple host capability v1 on both the client
-and server. The target Mac must have Shortcuts and the intended shortcut.
+Shortcuts 1.1.0 requires Aides 0.8.3 or later with Apple v1 and chat
+summary v1 support on both the client and server. The target Mac must
+have Shortcuts and the intended shortcut.
 If the Mac is unavailable, reconnect and unlock it. The component needs no
 separate account. Official installation requires the signed Aides catalog.
 
@@ -72,12 +75,18 @@ automatically.
 
 ## Development
 
-Use Node.js 24.12 or later and the shared tools revision pinned in both workflows.
+Use Node.js 24.12 or later and shared tools supporting chat entries.
+While the workflow pin predates this feature, set `AIDES_TOOLS` to an
+absolute path to a reviewed checkout with chat support. The commands
+below use the workflow pin when no path is set.
 
 ~~~sh
-git clone https://github.com/Aides-Project/components.git .aides-tools
-git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
-export AIDES_COMPONENT_CLI="$PWD/.aides-tools/cli/index.mts"
+if [ -z "${AIDES_TOOLS:-}" ]; then
+  git clone https://github.com/Aides-Project/components.git .aides-tools
+  git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
+  AIDES_TOOLS="$PWD/.aides-tools"
+fi
+export AIDES_COMPONENT_CLI="$AIDES_TOOLS/cli/index.mts"
 for step in inspect validate locales test; do node "$AIDES_COMPONENT_CLI" "$step"; done
 node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
 node --test 'test/**/*.test.{js,mjs,cjs,ts,mts,cts}'
@@ -88,7 +97,7 @@ node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 Use only a disposable debug workspace to check the verified archive. With a compatible debug build, set AIDES_DEBUG_SERVER to its absolute server executable path and run the following for an installation and removal check.
 
 ~~~sh
-node .aides-tools/cli/isolated.mts dist/shortcuts-1.0.0.zip
+node "$AIDES_TOOLS/cli/isolated.mts" dist/shortcuts-1.1.0.zip
 ~~~
 
 These checks use synthetic data and never run an installed shortcut. The component contains no credentials, scripts or stored records. Removing the component leaves the original shortcut on its Mac.

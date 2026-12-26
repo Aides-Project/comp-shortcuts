@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+### Added
+
+- Open Shortcuts from a chat card in Aides 0.8.3 or later. The card keeps shortcut details, inputs and outputs out of chat. Review the selected shortcut and approve each run in the native View.
+
 ## 1.0.0
 
 ### Added

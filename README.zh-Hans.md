@@ -6,6 +6,7 @@
 
 ## 功能 {#features}
 
+- 在聊天中选择“快捷指令”，即可从卡片打开原生视图。卡片不显示指令详情或输入输出，打开时不会发起任何操作。
 - 点击“查看绑定”即可核对所选快捷指令的名称、用途、输入和输出类型，以及“快捷指令”应用版本。查看时不会运行指令。
 - 点击“请求运行一次”时，根据授权，你可以提供纯文本、在目标 Mac 上选择一个文本文件，或不提供输入。
 - “返回文本”最多显示 32 KiB 的 UTF-8 纯文本。选择无输出时，此字段留空。
@@ -26,7 +27,7 @@
 
 ## 使用要求 {#requirements}
 
-需要 Aides 0.8.1 或更高版本，客户端和工作区服务器都需支持 Apple 宿主能力 v1。目标 Mac 上须有“快捷指令”应用和要使用的指令。如果 Mac 不可用，请重新连接并解锁。组件本身无须额外账户。正式安装须通过 Aides 签名目录。
+“快捷指令”1.1.0 需要 Aides 0.8.3 或更高版本，客户端和工作区服务器都需支持 Apple 宿主能力 v1 和聊天摘要 v1。目标 Mac 上须有“快捷指令”应用和要使用的指令。如果 Mac 不可用，请重新连接并解锁。组件本身无须额外账户。正式安装须通过 Aides 签名目录。
 
 ## 权限与数据 {#permissions}
 
@@ -38,12 +39,15 @@ Aides 无法核实指令内部步骤。即使标识相同，步骤也可能已�
 
 ## 开发 {#development}
 
-使用 Node.js 24.12 或更高版本，以及工作流固定的同一工具提交。在仓库根目录执行以下命令。
+使用 Node.js 24.12 或更高版本，以及支持聊天入口的共享工具。工作流固定的版本尚未支持此功能时，请将 `AIDES_TOOLS` 设为已审查且支持聊天入口的工具检出目录绝对路径。未设置时，以下命令默认使用工作流固定的版本。
 
 ~~~sh
-git clone https://github.com/Aides-Project/components.git .aides-tools
-git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
-export AIDES_COMPONENT_CLI="$PWD/.aides-tools/cli/index.mts"
+if [ -z "${AIDES_TOOLS:-}" ]; then
+  git clone https://github.com/Aides-Project/components.git .aides-tools
+  git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
+  AIDES_TOOLS="$PWD/.aides-tools"
+fi
+export AIDES_COMPONENT_CLI="$AIDES_TOOLS/cli/index.mts"
 for step in inspect validate locales test; do node "$AIDES_COMPONENT_CLI" "$step"; done
 node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
 node --test 'test/**/*.test.{js,mjs,cjs,ts,mts,cts}'
@@ -54,7 +58,7 @@ node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 请只在一次性调试工作区中检查已验证的归档。使用兼容的调试版本，将 `AIDES_DEBUG_SERVER` 设为服务器可执行文件的绝对路径，再运行以下命令测试安装和卸载。
 
 ~~~sh
-node .aides-tools/cli/isolated.mts dist/shortcuts-1.0.0.zip
+node "$AIDES_TOOLS/cli/isolated.mts" dist/shortcuts-1.1.0.zip
 ~~~
 
 这些检查使用合成数据，不会运行已安装的快捷指令。组件不含凭据、脚本或已存记录。移除组件不会删除 Mac 上的原指令。

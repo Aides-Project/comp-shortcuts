@@ -1,5 +1,6 @@
 {
   "presentationVersion": 4,
+  "chat": [{ "mode": "entry" }],
   "title": "@l10n:view.shortcuts.name",
   "accessibility": "@l10n:shortcuts.accessibility",
   "emptyState": "@l10n:shortcuts.empty",
