@@ -75,10 +75,7 @@ automatically.
 
 ## Development
 
-Use Node.js 24.12 or later and shared tools supporting chat entries.
-While the workflow pin predates this feature, set `AIDES_TOOLS` to an
-absolute path to a reviewed checkout with chat support. The commands
-below use the workflow pin when no path is set.
+Use Node.js 24.12 or later and the [pinned component tools](.github/workflows/check.yml) with `chatSummary` v1 support. The commands below use that revision unless you set `AIDES_TOOLS` to the absolute path of an existing checkout.
 
 ~~~sh
 if [ -z "${AIDES_TOOLS:-}" ]; then
